@@ -4,7 +4,13 @@ const { adminAuth,userAuth } = require('./middleware/auth.js');
 app.use("/admin",adminAuth)
 app.use("/user",userAuth)
 app.use("/admin/details",(req,res) => {
-    res.send("Hello from the admin!");
+    try {
+      res.send("Hello from the admin!");
+    }
+    catch(err){
+        res.status(500).send("Internal Server Error");
+    }
+    
 }
 )
 app.use("/user/userDetails",(req,res) => {

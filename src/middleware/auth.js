@@ -1,5 +1,6 @@
 const adminAuth = (req,res, next)=>{
-    if(req.headers.authorization === "admin"){
+      let token  = "xyz"
+    if(token === "xyz"){
         // res.send("Welcome Admin!");
         next();
     } else {
