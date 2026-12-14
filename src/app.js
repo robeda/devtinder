@@ -2,14 +2,25 @@ const express = require("express");
 const app = express();
 const User = require("./models/user");
 const connectDB = require("./config/database.js");
+const { validateSignupData } = require("./utils/validation.js");
+const bcrypt = require("bcrypt");
 app.use(express.json());
-app.post("/signup", async (req, res) => {
-  const user = new User(req.body);
-  try {
+app.post("/signup", async (req, res, next) => {
+    const { firstName, lastName, email, password } = req.body;
+ validateSignupData(req);
+
+  const user = new User({
+    firstName: firstName,
+    lastName: lastName,
+    email: email,
+    password: await bcrypt.hash(password, 10),
+  });
+  console.log("User object created:", user);
+  try { 
     await user.save();
     res.status(200).send("User created successfully");
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    next(err); 
   }
 });
 app.get("/getData", async (req, res) => {
@@ -55,8 +66,16 @@ app.patch("/users/:userId", async (req, res) => {
         });
      res.send(user);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ "Eror": err.message });
   }
+});
+app.use((err, req, res, next) => {
+    console.error(err.message);
+
+    res.status(err.statusCode || 400).json({
+        success: false,
+        message: err.message
+    });
 });
 connectDB()
   .then(() => {
