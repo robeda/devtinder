@@ -1,63 +1,51 @@
 const express = require("express");
-const reqAuth = express.Router();
+const reqRouter = express.Router();
 const { userAuth } = require("./../middleware/auth.js");
-const User = require("./../models/user");
+const ConnectionRequest = require("./../models/connection-request");
+const User = require("./../models/user.js")
 
-reqAuth.get("/getData", userAuth, async (req, res, next) => {
-  try {
-    const user = await User.find({ email: req.body.email });
-    res.send(user);
-  } catch (err) {
-    next(err);
-  }
-});
 
-reqAuth.get("/allUsers", userAuth, async (req, res, next) => {
-  try {
-    const user = await User.find({});
-    res.send(user);
-  } catch (err) {
-    next(err);
-  }
-});
+reqRouter.post("/request/send/:status/:toUserId",
+    userAuth,
+    async (req, res) =>{
+        try {
+            const fromUserId = req.user._id;
+            const toUserId = req.params.toUserId;
+            const status = req.params.status;
+            const allowedStatus = ["interested","ignored"];
+            if(!allowedStatus.includes(status)){
+                return res.status(400).json({message:"Invalid status type" + status})
+            }
+            const toUser = await User.findById(toUserId);
+            if(!toUser){
+                return res.status(404).json({message:"User not found"});
+            }
+            //If there is an existing connection request 
+            const existingConnectionRequest = await ConnectionRequest.findOne({
+                $or: [{fromUserId,toUserId},
+                    {fromUserId: toUserId, toUserId:fromUserId}
+                ]
+            })
+          if(existingConnectionRequest) {
+            return res.status(400).send({message:"Connection already exist"})
+          }
+            
+            const connectionRequest = new ConnectionRequest({
+                fromUserId,
+                toUserId,
+                status,
+            })
 
-reqAuth.delete("/users", userAuth, async (req, res, next) => {
-  const userId = req.body.userId;
-  try {
-    const user = await User.findByIdAndDelete(userId);
-    res.send(user);
-  } catch (err) {
-    next(err);
-  }
-});
-
-reqAuth.patch("/users/:userId", async (req, res, next) => {
-  const userId = req?.params?.userId;
-  const data = req.body;
-  try {
-    const update_list = ["password", "age", "gender", "about", "skills"];
-    const isUpdateValid = Object.keys(data).every((key) => {
-      return update_list.includes(key);
-    });
-    console.log("isUpdateValid:", isUpdateValid);
-    if (!isUpdateValid) {
-      throw new Error("Invalid update fields");
+            const data = await connectionRequest.save();
+            
+            res.json({
+                message:"Connection Request Sent Successfully!",
+                data,
+            })
+        }
+        catch (err) {
+            res.status(400).send("Eerror: " + err.message);
+        }
     }
-    const user = await User.findByIdAndUpdate({ _id: userId }, data, {
-      returnDocument: "after",
-      runValidators: true,
-    });
-    res.send(user);
-  } catch (err) {
-    next(err);
-  }
-});
-reqAuth.use((err, req, res, next) => {
-  console.error(err.message);
-
-  res.status(err.statusCode || 400).json({
-    success: false,
-    message: err.message,
-  });
-});
-module.exports = reqAuth;
+)
+module.exports = reqRouter;
