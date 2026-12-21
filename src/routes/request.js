@@ -2,12 +2,11 @@ const express = require("express");
 const reqRouter = express.Router();
 const { userAuth } = require("./../middleware/auth.js");
 const ConnectionRequest = require("./../models/connection-request");
-const User = require("./../models/user.js")
-
+const User = require("./../models/user.js");
 
 reqRouter.post("/request/send/:status/:toUserId",
     userAuth,
-    async (req, res) =>{
+    async (req, res,next) =>{
         try {
             const fromUserId = req.user._id;
             const toUserId = req.params.toUserId;
@@ -44,8 +43,41 @@ reqRouter.post("/request/send/:status/:toUserId",
             })
         }
         catch (err) {
-            res.status(400).send("Eerror: " + err.message);
+            res.status(400).send("Error: " + err.message);
         }
     }
-)
+);
+reqRouter.post("/request/review/:status/:requestId",
+    userAuth,
+    async (req,res) => {
+        try {
+            const loggedInUser = req.user;
+            const {status, requestId} = req.params;
+
+            const allowedStatus = ["accepted", "rejected"];
+            if(!allowedStatus.includes(status)){
+                return res.status(400).json({message: " Status not allowed!"})
+
+            }
+            console.log("Request ID:", requestId);
+            console.log("Logged in user:", loggedInUser._id);
+            const connectionRequest = await ConnectionRequest.findOne({
+                _id:requestId,
+                toUserId:loggedInUser._id.toString(),
+                status: "interested",
+            })
+            console.log(requestId,loggedInUser._id,status,connectionRequest)
+            if(!connectionRequest) {
+                return res.status(404).json({messge: "Connection request not found"})
+            }
+            connectionRequest.status  = status;
+            const data = await connectionRequest.save();
+            res.json({message : "Connection Request" + status, data})
+        }
+        catch (err) {
+            res.status(400).send("Error: " + err.message);
+        }
+    }
+);
+
 module.exports = reqRouter;
