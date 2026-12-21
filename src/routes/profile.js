@@ -15,13 +15,13 @@ profileAuth.get('/profile',userAuth, async (req,res,next) =>{
 profileAuth.patch('/profile/edit',userAuth, async (req,res,next) =>{
     try {
         if(!validateEditProfileData(req)){
-            throw new Error("Invalid edit request");
+            throw Object.assign(new Error("Invalid edit request"), { statusCode: 400 });
         }
         const loggedInUser = req.user;
       
-        Object.keys(req.body).forEach((key) => (loggedInUser[key] == req.body[key]))
+        Object.assign(loggedInUser, req.body || {});
         await loggedInUser.save();
-        res.json({message:`${loggedInUser.firstName},your profile edited successfully`,
+        res.json({message:`${loggedInUser.firstName}, your profile edited successfully`,
         data:loggedInUser
     });
     }
@@ -30,10 +30,4 @@ profileAuth.patch('/profile/edit',userAuth, async (req,res,next) =>{
     }
 });
 
-profileAuth.use((err, req, res, next) => {
-  res.status(err.statusCode || 400).json({
-    success: false,
-    message: err.message,
-  });
-});
 module.exports = profileAuth;

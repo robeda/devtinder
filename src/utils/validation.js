@@ -1,25 +1,34 @@
 const validator = require('validator');
+const invalidRequest = (message) => Object.assign(new Error(message), { statusCode: 400 });
 const validateSignupData = (req) => {
-    const { firstName, lastName, email, password } = req.body;
-    if(!firstName || !lastName){
-        throw new Error("First name and last name are required");
+    const { firstName, lastName, email, password } = req.body || {};
+    if(typeof firstName !== "string" || !firstName.trim() || typeof lastName !== "string" || !lastName.trim()){
+        throw invalidRequest("First name and last name are required");
     }
-    else if(!email || !validator.isEmail(email)){
-        throw new Error("Valid email is required");
+    else if(typeof email !== "string" || !validator.isEmail(email)){
+        throw invalidRequest("Valid email is required");
     }
-    else if(!password || !validator.isStrongPassword(password)){
-        throw new Error("Password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one symbol");
-
-}
-
+    else if(typeof password !== "string" || !validator.isStrongPassword(password)){
+        throw invalidRequest("Password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one symbol");
+    }
 }
 const validateEditProfileData = (req) =>{
-const allowedFields = ["age","about","skills"];
-console.log(req.body)
-const isAllowed = Object.keys(req.body).every((key)=>{
-   return allowedFields.includes(key)
-})
-return isAllowed;
+    const allowedFields = ["age", "about", "skills"];
+    const body = req.body || {};
+    const fields = Object.keys(body);
+    if (fields.length === 0 || !fields.every((key) => allowedFields.includes(key))) {
+        return false;
+    }
+    if (body.age !== undefined && (!Number.isInteger(body.age) || body.age < 18 || body.age > 120)) {
+        return false;
+    }
+    if (body.about !== undefined && typeof body.about !== "string") {
+        return false;
+    }
+    if (body.skills !== undefined && (!Array.isArray(body.skills) || !body.skills.every((skill) => typeof skill === "string"))) {
+        return false;
+    }
+    return true;
 }
 module.exports = { validateSignupData,
      validateEditProfileData};

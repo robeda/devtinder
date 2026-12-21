@@ -25,7 +25,8 @@ const userSchema = new mongoose.Schema({
     },
     password: {
         type: String,
-        required: true
+        required: true,
+        select: false
     },
     age: {
         type: Number,
@@ -45,12 +46,14 @@ const userSchema = new mongoose.Schema({
 },{timestamps: true});
 userSchema.methods.getJWT = async function(){
     const user = this;
-    const token = await jwt.sign({_id:user._id.toString()},"DEV@Tinder");
-    return token;
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+        throw new Error("JWT_SECRET is required");
+    }
+    return jwt.sign({_id:user._id.toString()}, secret, { expiresIn: "8h" });
 }
 userSchema.methods.validatePassword = function(password){
-    const ispasswordValid =  bcrypt.compare(password, this.password);
-    return ispasswordValid;
+    return bcrypt.compare(password, this.password);
 }
 const User = mongoose.model('User', userSchema);
 module.exports = User;

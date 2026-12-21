@@ -23,13 +23,10 @@ const connectionRequestSchema = new mongoose.Schema(
 },{timestamps:true});
 // connectionRequestSchema.find({fromUserId:1, toUserId:1})
 
-connectionRequestSchema.pre('save', function (next) {
- const ConnectionRequest = this;
-
- if(ConnectionRequest.fromUserId.equals(ConnectionRequest.toUserId)){
-    throw new Error("Cannot send connection request to yourself")
+connectionRequestSchema.pre('save', function () {
+ if (this.fromUserId.equals(this.toUserId)) {
+    throw new Error("Cannot send connection request to yourself");
  }
-
 })
 
 const  ConnectionRequest = mongoose.model(
