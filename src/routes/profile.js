@@ -3,7 +3,7 @@ const profileAuth = express.Router();
 const { userAuth } = require("./../middleware/auth.js");
 const {validateEditProfileData} = require("./../utils/validation")
 
-profileAuth.get('/profile',userAuth, async (req,res,next) =>{
+profileAuth.get('/profile/view',userAuth, async (req,res,next) =>{
     try {
         const user = req.user;
         res.status(200).send(user);

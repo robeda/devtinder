@@ -40,12 +40,17 @@ routerAuth.post("/signup", async (req, res) => {
 });
 
 routerAuth.post("/login", async (req, res) => {
+  console.log(req.body);
   const { email, password } = req.body || {};
   if (typeof email !== "string" || typeof password !== "string") {
     return res.status(400).json({ message: "Email and password are required" });
   }
 
-  const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+password");
+  const user = await User.findOne({ email: email.trim().toLowerCase() }).select(
+    "+password",
+  );
+
+  const allUsers = await User.find().select("email");
   if (!user || !(await user.validatePassword(password))) {
     return res.status(401).json({ message: "Invalid email or password" });
   }
@@ -66,8 +71,13 @@ routerAuth.post("/logout", (req, res) => {
 
 routerAuth.post("/forgotPassword", userAuth, async (req, res) => {
   const { newpassword } = req.body || {};
-  if (typeof newpassword !== "string" || !validator.isStrongPassword(newpassword)) {
-    return res.status(400).json({ message: "A strong new password is required" });
+  if (
+    typeof newpassword !== "string" ||
+    !validator.isStrongPassword(newpassword)
+  ) {
+    return res
+      .status(400)
+      .json({ message: "A strong new password is required" });
   }
 
   req.user.password = await bcrypt.hash(newpassword, 10);

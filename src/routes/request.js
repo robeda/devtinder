@@ -79,19 +79,7 @@ reqRouter.post("/request/review/:status/:requestId",
         }
     }
 );
-reqRouter.get("user/feed", userAuth, async (req,res) =>{
-    try {
-        //User should see all the user cards expecpt 
-        //1. his own card
-        //2. his connections
-        //3. ignored people
-        //4. already sent the connection request 
-        
 
-    }
-    catch (err) {
 
-    }
-})
 
 module.exports = reqRouter;

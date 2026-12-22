@@ -4,7 +4,7 @@ const app = express();
 const connectDB = require("./config/database.js");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
-
+console.log('MONGODB_URI loaded:', !!process.env.MONGODB_URI);
 app.use(cookieParser());
 app.use(express.json({ limit: "10kb" }));
 app.use(cors({
@@ -19,7 +19,6 @@ app.use("/", authRouter);
 app.use("/", profileRouter);
 app.use("/", requestRouter);
 app.use("/", userRouter);
-
 app.use((err, req, res, next) => {
   const statusCode = err.status || err.statusCode ||
     (err.code === 11000 ? 409 : ["ValidationError", "CastError"].includes(err.name) ? 400 : 500);
@@ -37,7 +36,6 @@ if (!process.env.JWT_SECRET) {
 }
 connectDB()
   .then(() => {
-    console.log("Connected to MongoDB");
     const port = process.env.PORT || 3000;
     app.listen(port, () => {
       console.log(`Server is running on port ${port}`);

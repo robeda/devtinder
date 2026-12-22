@@ -5,6 +5,9 @@ const connectDB = async () => {
         throw new Error('MONGODB_URI is required');
     }
 
-    await mongoose.connect(mongoUri);
+    await mongoose.connect(mongoUri ,{
+        dbName: 'devTinder'
+    });
+    console.log('Connected DB:', mongoose.connection.name);
 };
 module.exports = connectDB;
