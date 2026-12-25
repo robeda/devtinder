@@ -4,13 +4,14 @@ const app = express();
 const connectDB = require("./config/database.js");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
-console.log('MONGODB_URI loaded:', !!process.env.MONGODB_URI);
+app.use(cors({
+  origin: 'http://localhost:5173',
+   credentials: true,
+  methods: ['GET', 'POST', 'PUT','PATCH', 'DELETE', 'OPTIONS']
+}));
 app.use(cookieParser());
 app.use(express.json({ limit: "10kb" }));
-app.use(cors({
-  origin: process.env.CLIENT_URL || "http://localhost:4200",
-  credentials: true,
-}));
+
 const authRouter = require("./routes/auth");
 const profileRouter = require("./routes/profile");
 const requestRouter = require("./routes/request");

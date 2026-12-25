@@ -41,6 +41,9 @@ const userSchema = new mongoose.Schema({
     skills:{
         type: [String],
         default: []
+    },
+    photoUrl:{
+        type:String,
     }
     
 },{timestamps: true});

@@ -13,7 +13,7 @@ const validateSignupData = (req) => {
     }
 }
 const validateEditProfileData = (req) =>{
-    const allowedFields = ["age", "about", "skills"];
+    const allowedFields = ["firstName","lastName","age", "about", "skills","gender","photoUrl"];
     const body = req.body || {};
     const fields = Object.keys(body);
     if (fields.length === 0 || !fields.every((key) => allowedFields.includes(key))) {
