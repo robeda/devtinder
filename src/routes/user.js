@@ -3,7 +3,7 @@ const userRouter = express.Router();
 const { userAuth } = require("./../middleware/auth.js");
 const ConnectionRequest = require("./../models/connection-request.js");
 const User = require("./../models/user.js");
-const USER_SAFE_DATA = "firstName lastName age gender about skills";
+const USER_SAFE_DATA = "firstName lastName age gender about skills photoUrl";
 
 userRouter.get("/user/feed", userAuth, async (req, res, next) => {
   try {

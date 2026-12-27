@@ -39,29 +39,28 @@ routerAuth.post("/signup", async (req, res) => {
   });
 });
 
-routerAuth.post("/login", async (req, res) => {
-  console.log(req.body);
+routerAuth.post("/login", async (req, res, next) => {
   const { email, password } = req.body || {};
   if (typeof email !== "string" || typeof password !== "string") {
     return res.status(400).json({ message: "Email and password are required" });
   }
-try {
-  const user = await User.findOne({ email: email.trim().toLowerCase() }).select(
-    "+password",
-  );
+  try {
+    const user = await User.findOne({ email: email.trim().toLowerCase() }).select(
+      "+password",
+    );
 
-  // const allUsers = await User.find().select("email");
-  if (!user || !(await user.validatePassword(password))) {
-    return res.status(400).json({ message: "Invalid email or password" });
+    if (!user || !(await user.validatePassword(password))) {
+      return res.status(400).json({ message: "Invalid email or password" });
+    }
+
+    const token = await user.getJWT();
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    res.cookie("token", token, cookieOptions());
+    res.status(200).json({ message: "Login successful", user: safeUser });
+  } catch (err) {
+    next(err);
   }
-
-  const token = await user.getJWT();
-  res.cookie("token", token, cookieOptions());
-  res.status(200).json({ message: "Login successful", user });
-}
-catch (err) {
-    return res.status(400).json({ message: "Invalid email or password" });
-}
 });
 
 routerAuth.post("/logout", (req, res) => {

@@ -26,9 +26,14 @@ app.use((err, req, res, next) => {
   if (statusCode >= 500) {
     console.error(err);
   }
+  const message = err.code === 11000
+    ? "An account with this email address already exists"
+    : statusCode >= 500
+      ? "Internal server error"
+      : err.message;
   res.status(statusCode).json({
     success: false,
-    message: statusCode >= 500 ? "Internal server error" : err.message,
+    message,
   });
 });
 
