@@ -17,6 +17,18 @@ const authRouter = require("./routes/auth");
 const profileRouter = require("./routes/profile");
 const requestRouter = require("./routes/request");
 const userRouter = require("./routes/user");
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "DevTinder backend is running"
+  });
+});
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "API is healthy"
+  });
+});
 app.use("/", authRouter);
 app.use("/", profileRouter);
 app.use("/", requestRouter);
